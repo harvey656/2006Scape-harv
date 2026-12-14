@@ -9058,11 +9058,11 @@ public class Game extends RSApplet {
 			}
 			minimapInt1 = minimapInt1 + anInt1186 / 2 & 0x7ff;
 			anInt1184 += anInt1187 / 2;
-			if (anInt1184 < 128) {
-				anInt1184 = 128;
+			if (anInt1184 < cameraMinPitch) {
+				anInt1184 = cameraMinPitch;
 			}
-			if (anInt1184 > 383) {
-				anInt1184 = 383;
+			if (anInt1184 > cameraMaxPitch) {
+				anInt1184 = cameraMaxPitch;
 			}
 			int l = anInt1014 >> 7;
 			int i1 = anInt1015 >> 7;
@@ -12301,6 +12301,8 @@ public class Game extends RSApplet {
 	}
 
 	public static int zoom = 3;
+	public static int cameraMinPitch = 128;
+	public static int cameraMaxPitch = 383;
 	public static int getMaxZoom() {
 		return Math.min(12, WorldController.drawDistance / 3);
 	}

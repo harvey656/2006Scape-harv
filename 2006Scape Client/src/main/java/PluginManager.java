@@ -94,6 +94,7 @@ public class PluginManager {
         registerPlugin(new Hd317Plugin());
         registerPlugin(new XpTrackerPlugin());
         registerPlugin(new WasdMovementPlugin());
+        registerPlugin(new ThirdPersonCameraPlugin());
     }
 
     public synchronized void syncPluginEnabledState(String pluginName, boolean enabled) {
@@ -596,6 +597,44 @@ public class PluginManager {
                 p.onKeyReleased(keyCode, keyChar);
             } catch (Throwable t) {
                 reportPluginError(p, "onKeyReleased", t);
+            }
+        }
+    }
+
+    public synchronized boolean onMousePressed(int button, int x, int y) {
+        for (int i = 0; i < plugins.size(); i++) {
+            ClientPlugin p = plugins.get(i);
+            if (!p.isEnabled()) continue;
+            try {
+                if (p.onMousePressed(button, x, y)) return true;
+            } catch (Throwable t) {
+                reportPluginError(p, "onMousePressed", t);
+            }
+        }
+        return false;
+    }
+
+    public synchronized boolean onMouseDragged(int x, int y) {
+        for (int i = 0; i < plugins.size(); i++) {
+            ClientPlugin p = plugins.get(i);
+            if (!p.isEnabled()) continue;
+            try {
+                if (p.onMouseDragged(x, y)) return true;
+            } catch (Throwable t) {
+                reportPluginError(p, "onMouseDragged", t);
+            }
+        }
+        return false;
+    }
+
+    public synchronized void onMouseReleased(int button, int x, int y) {
+        for (int i = 0; i < plugins.size(); i++) {
+            ClientPlugin p = plugins.get(i);
+            if (!p.isEnabled()) continue;
+            try {
+                p.onMouseReleased(button, x, y);
+            } catch (Throwable t) {
+                reportPluginError(p, "onMouseReleased", t);
             }
         }
     }

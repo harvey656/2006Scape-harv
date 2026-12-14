@@ -99,6 +99,19 @@ public abstract class ClientPlugin {
     public void onKeyReleased(int keyCode, char keyChar) {
     }
 
+    /** Mouse press in window coordinates. Return true to consume (the game never sees it). */
+    public boolean onMousePressed(int button, int x, int y) {
+        return false;
+    }
+
+    /** Mouse drag in window coordinates. Return true to consume. */
+    public boolean onMouseDragged(int x, int y) {
+        return false;
+    }
+
+    public void onMouseReleased(int button, int x, int y) {
+    }
+
     public void onLogin() {
     }
 

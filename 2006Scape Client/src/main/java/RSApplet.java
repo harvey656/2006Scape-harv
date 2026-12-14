@@ -434,10 +434,31 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 
 	public boolean mouseWheelDown;
 
+	private boolean bypassPluginMouse;
+
+	/** Re-delivers a right-button press that a plugin earlier consumed (e.g. a click that turned out not to be a drag). */
+	public void replayRightPress(int x, int y) {
+		bypassPluginMouse = true;
+		try {
+			mousePressed(new MouseEvent(this, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), 0, x, y, 1, false, MouseEvent.BUTTON3));
+		} finally {
+			bypassPluginMouse = false;
+		}
+	}
+
 	@Override
 	public final void mousePressed(MouseEvent mouseevent) {
 		int i = mouseevent.getX();
 		int j = mouseevent.getY();
+		if (!bypassPluginMouse) {
+			try {
+				PluginManager pm = PluginManager.get();
+				if (pm != null && pm.onMousePressed(mouseevent.getButton(), i, j)) {
+					idleTime = 0;
+					return;
+				}
+			} catch (Throwable ignored) {}
+		}
 		idleTime = 0;
 		if (ClientSettings.isDesktopModern()) {
 			touchTargetArea = ModernLayout.hit(i, j);
@@ -472,6 +493,10 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 	@Override
 	public final void mouseReleased(MouseEvent mouseevent) {
 		idleTime = 0;
+		try {
+			PluginManager pm = PluginManager.get();
+			if (pm != null) pm.onMouseReleased(mouseevent.getButton(), mouseevent.getX(), mouseevent.getY());
+		} catch (Throwable ignored) {}
 		clickMode2 = 0;
 		mouseWheelDown = false;
 	}
@@ -494,6 +519,13 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 	public final void mouseDragged(MouseEvent e) {
 		int x = e.getX();
 		int y = e.getY();
+		try {
+			PluginManager pm = PluginManager.get();
+			if (pm != null && pm.onMouseDragged(x, y)) {
+				idleTime = 0;
+				return;
+			}
+		} catch (Throwable ignored) {}
 		if (mouseWheelDown) {
 			y = mouseWheelX - e.getX();
 			int k = mouseWheelY - e.getY();
