@@ -104,6 +104,11 @@ public abstract class ClientPlugin {
         return false;
     }
 
+    /** Mouse move (no button held) in window coordinates. Return true to consume. */
+    public boolean onMouseMoved(int x, int y) {
+        return false;
+    }
+
     /** Mouse drag in window coordinates. Return true to consume. */
     public boolean onMouseDragged(int x, int y) {
         return false;

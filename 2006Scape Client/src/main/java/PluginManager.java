@@ -93,8 +93,8 @@ public class PluginManager {
     private void registerBuiltIns() {
         registerPlugin(new Hd317Plugin());
         registerPlugin(new XpTrackerPlugin());
-        registerPlugin(new WasdMovementPlugin());
         registerPlugin(new ThirdPersonCameraPlugin());
+        registerPlugin(new WasdMovementPlugin());
     }
 
     public synchronized void syncPluginEnabledState(String pluginName, boolean enabled) {
@@ -609,6 +609,19 @@ public class PluginManager {
                 if (p.onMousePressed(button, x, y)) return true;
             } catch (Throwable t) {
                 reportPluginError(p, "onMousePressed", t);
+            }
+        }
+        return false;
+    }
+
+    public synchronized boolean onMouseMoved(int x, int y) {
+        for (int i = 0; i < plugins.size(); i++) {
+            ClientPlugin p = plugins.get(i);
+            if (!p.isEnabled()) continue;
+            try {
+                if (p.onMouseMoved(x, y)) return true;
+            } catch (Throwable t) {
+                reportPluginError(p, "onMouseMoved", t);
             }
         }
         return false;

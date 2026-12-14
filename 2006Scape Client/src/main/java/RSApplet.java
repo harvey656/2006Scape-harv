@@ -438,9 +438,14 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 
 	/** Re-delivers a right-button press that a plugin earlier consumed (e.g. a click that turned out not to be a drag). */
 	public void replayRightPress(int x, int y) {
+		replayPress(MouseEvent.BUTTON3, x, y);
+	}
+
+	/** Delivers a press at (x, y) to the game without offering it to plugins. */
+	public void replayPress(int button, int x, int y) {
 		bypassPluginMouse = true;
 		try {
-			mousePressed(new MouseEvent(this, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), 0, x, y, 1, false, MouseEvent.BUTTON3));
+			mousePressed(new MouseEvent(this, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), 0, x, y, 1, false, button));
 		} finally {
 			bypassPluginMouse = false;
 		}
@@ -554,6 +559,13 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 	public void mouseMoved(MouseEvent mouseevent) {
 		int i = mouseevent.getX();
 		int j = mouseevent.getY();
+		try {
+			PluginManager pm = PluginManager.get();
+			if (pm != null && pm.onMouseMoved(i, j)) {
+				idleTime = 0;
+				return;
+			}
+		} catch (Throwable ignored) {}
 		idleTime = 0;
 		if (ClientSettings.isDesktopModern()) {
 			touchTargetArea = ModernLayout.hit(i, j);
@@ -831,7 +843,7 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 	@Override
 	public void componentHidden(ComponentEvent e) {}
 
-	Component getGameComponent() {
+	public Component getGameComponent() {
 		return this;
 	}
 
