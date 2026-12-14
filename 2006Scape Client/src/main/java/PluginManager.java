@@ -92,6 +92,7 @@ public class PluginManager {
 
     private void registerBuiltIns() {
         registerPlugin(new Hd317Plugin());
+        registerPlugin(new XpTrackerPlugin());
     }
 
     public synchronized void syncPluginEnabledState(String pluginName, boolean enabled) {
