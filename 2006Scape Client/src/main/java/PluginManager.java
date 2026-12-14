@@ -93,6 +93,7 @@ public class PluginManager {
     private void registerBuiltIns() {
         registerPlugin(new Hd317Plugin());
         registerPlugin(new XpTrackerPlugin());
+        registerPlugin(new WasdMovementPlugin());
     }
 
     public synchronized void syncPluginEnabledState(String pluginName, boolean enabled) {
@@ -570,6 +571,32 @@ public class PluginManager {
         }
         if (isScriptsAvailable() && activeScript != null && activeScript.isRunning()) {
             try { activeScript.onPlayerDeath(); } catch (Throwable ignored) {}
+        }
+    }
+
+    /** @return true if an enabled plugin consumed the key press. */
+    public synchronized boolean onKeyPressed(int keyCode, char keyChar) {
+        for (int i = 0; i < plugins.size(); i++) {
+            ClientPlugin p = plugins.get(i);
+            if (!p.isEnabled()) continue;
+            try {
+                if (p.onKeyPressed(keyCode, keyChar)) return true;
+            } catch (Throwable t) {
+                reportPluginError(p, "onKeyPressed", t);
+            }
+        }
+        return false;
+    }
+
+    public synchronized void onKeyReleased(int keyCode, char keyChar) {
+        for (int i = 0; i < plugins.size(); i++) {
+            ClientPlugin p = plugins.get(i);
+            if (!p.isEnabled()) continue;
+            try {
+                p.onKeyReleased(keyCode, keyChar);
+            } catch (Throwable t) {
+                reportPluginError(p, "onKeyReleased", t);
+            }
         }
     }
 

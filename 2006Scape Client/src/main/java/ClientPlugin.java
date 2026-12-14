@@ -89,6 +89,16 @@ public abstract class ClientPlugin {
     public void onAnimationChanged(int animId) {
     }
 
+    /**
+     * Raw key press (AWT key code and char). Return true to consume it so the game never sees it.
+     */
+    public boolean onKeyPressed(int keyCode, char keyChar) {
+        return false;
+    }
+
+    public void onKeyReleased(int keyCode, char keyChar) {
+    }
+
     public void onLogin() {
     }
 

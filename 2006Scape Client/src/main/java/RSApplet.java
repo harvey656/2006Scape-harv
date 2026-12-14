@@ -550,6 +550,12 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 
 	public void handleKeyPressed(int i, int j, boolean isCtrl, boolean isShift) {
 		idleTime = 0;
+		try {
+			PluginManager pm = PluginManager.get();
+			if (pm != null && pm.onKeyPressed(i, (char) j)) {
+				return;
+			}
+		} catch (Throwable ignored) {}
 		if (isShift) shiftDown = true;
 		if (isCtrl) ctrlDown = true;
 		if (j < 30) {
@@ -616,6 +622,10 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 		idleTime = 0;
 		int i = keyevent.getKeyCode();
 		char c = keyevent.getKeyChar();
+		try {
+			PluginManager pm = PluginManager.get();
+			if (pm != null) pm.onKeyReleased(i, c);
+		} catch (Throwable ignored) {}
 		switch (keyevent.getKeyCode())
 		{
 			case KeyEvent.VK_SHIFT:
